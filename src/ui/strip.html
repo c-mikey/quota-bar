@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <link rel="stylesheet" href="./strip.css" />
+</head>
+<body>
+  <button type="button" id="strip" class="strip" data-mode="docked" data-theme="dark" aria-label="额度条">
+    <span class="drag-handle" id="dragHandle" title="拖动" aria-label="拖动额度条"></span>
+    <div class="legend" aria-hidden="true">
+      <div><i class="sw week"></i>7D</div>
+      <div><i class="sw five"></i>5H</div>
+    </div>
+    <div id="items" class="items"></div>
+    <span class="ripple" id="ripple" hidden></span>
+  </button>
+  <script type="module" src="./strip.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.strip {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px 0 22px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #f4f4f5;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, filter 120ms ease, color 120ms ease;
+}
+.strip[data-theme="light"] {
+  color: rgba(0, 0, 0, 0.82);
+}
+.strip[data-mode="free"][data-theme="dark"] {
+  background: rgba(0, 0, 0, 0.7);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.strip[data-mode="free"][data-theme="light"] {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+.strip[data-mode="docked"].active {
+  filter: brightness(1.06);
+}
+.strip[data-mode="free"].active[data-theme="dark"] {
+  filter: brightness(1.06);
+}
+.strip[data-mode="free"].active[data-theme="light"] {
+  filter: brightness(0.97);
+}
+.drag-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  z-index: 2;
+}
+.drag-handle::before {
+  content: "";
+  width: 2px;
+  height: 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 100ms ease, opacity 100ms ease;
+  opacity: 0.55;
+}
+.strip[data-theme="light"] .drag-handle::before {
+  background: rgba(0, 0, 0, 0.18);
+}
+.strip[data-mode="free"] .drag-handle::before,
+.strip:hover .drag-handle::before {
+  opacity: 1;
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+.drag-handle:active::before,
+.strip[data-dragging="1"] .drag-handle::before {
+  background: rgba(255, 255, 255, 0.5);
+}
+.strip[data-theme="light"] .drag-handle:active::before,
+.strip[data-theme="light"][data-dragging="1"] .drag-handle::before {
+  background: rgba(0, 0, 0, 0.5);
+}
+.legend {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding-right: 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.strip[data-theme="light"] .legend {
+  border-right-color: rgba(0, 0, 0, 0.12);
+}
+.legend div { display: flex; align-items: center; gap: 5px; }
+.sw {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  display: inline-block;
+  flex: none;
+}
+.sw.week { background: linear-gradient(135deg, #22d3ee, #3b82f6); }
+.sw.five { background: linear-gradient(135deg, #e879f9, #8b5cf6); }
+.items {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 100%;
+}
+.item svg {
+  width: auto;
+  height: calc(100% - 4px);
+  max-height: 28px;
+  aspect-ratio: 1;
+  flex: none;
+}
+.name {
+  font-size: 13px;
+  white-space: nowrap;
+  flex: none;
+}
+.empty {
+  font-size: 12px;
+  color: #a1a1aa;
+}
+.strip[data-theme="light"] .empty {
+  color: rgba(0, 0, 0, 0.45);
+}
+.ripple {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.85);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: rip 380ms ease-out forwards;
+}
+.strip[data-theme="light"] .ripple {
+  border-color: rgba(0,0,0,.55);
+}
+@keyframes rip {
+  from { opacity: .9; width: 12px; height: 12px; }
+  to { opacity: 0; width: 42px; height: 42px; }
+}
