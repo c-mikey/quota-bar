@@ -42,9 +42,82 @@ function resetMark(row, now) {
   return { left, at };
 }
 
+const tip = document.createElement("div");
+tip.className = "reset-tip";
+tip.hidden = true;
+panel.appendChild(tip);
+let hoverBar = null;
+
+function formatResetLeft(row, now) {
+  if (!row?.resetsAt) return null;
+  const reset = Date.parse(row.resetsAt);
+  if (!Number.isFinite(reset)) return null;
+  let ms = reset - now;
+  if (ms < 0) ms = 0;
+  const totalMin = Math.floor(ms / 60000);
+  const days = Math.floor(totalMin / 1440);
+  const hours = Math.floor((totalMin % 1440) / 60);
+  const mins = totalMin % 60;
+  if (days > 0) return days + "d" + hours + "h";
+  return hours + "h" + mins + "m";
+}
+
+function rowForBar(bar) {
+  const bars = [...body.querySelectorAll(".bar")];
+  const i = bars.indexOf(bar);
+  if (i < 0 || !lastSnapshot) return null;
+  const rows = (lastSnapshot.providers || []).flatMap((p) => p.rows || []);
+  return rows[i] || null;
+}
+
+function hideResetTip() {
+  hoverBar = null;
+  tip.hidden = true;
+}
+
+function showResetTip(bar) {
+  const row = rowForBar(bar);
+  const now = Date.now();
+  const mark = row ? resetMark(row, now) : null;
+  const text = row && mark ? formatResetLeft(row, now) : null;
+  const tick = bar.querySelector(".reset-tick");
+  if (!mark || !text || !tick) {
+    hideResetTip();
+    return;
+  }
+  hoverBar = bar;
+  tip.textContent = text;
+  tip.hidden = false;
+  const panelRect = panel.getBoundingClientRect();
+  const barRect = bar.getBoundingClientRect();
+  const tickRect = tick.getBoundingClientRect();
+  const dotX = tickRect.left + tickRect.width / 2 - panelRect.left;
+  const tipW = tip.offsetWidth;
+  const tipH = tip.offsetHeight;
+  let left = dotX - tipW / 2;
+  left = Math.max(6, Math.min(left, panelRect.width - tipW - 6));
+  const top = barRect.top - panelRect.top - 4 - tipH;
+  tip.style.left = Math.round(left) + "px";
+  tip.style.top = Math.round(top) + "px";
+}
+
+body.addEventListener("pointerover", (e) => {
+  const bar = e.target.closest?.(".bar");
+  if (!bar || !body.contains(bar)) return;
+  showResetTip(bar);
+});
+
+body.addEventListener("pointerout", (e) => {
+  const bar = e.target.closest?.(".bar");
+  if (!bar || hoverBar !== bar) return;
+  const next = e.relatedTarget;
+  if (next && bar.contains(next)) return;
+  hideResetTip();
+});
 let lastSnapshot = null;
 
 function render(snapshot) {
+  hideResetTip();
   lastSnapshot = snapshot;
   clearFlames();
   const providers = snapshot?.providers || [];
@@ -158,4 +231,6 @@ setInterval(() => {
     tick.style.left = mark.at;
     tick.title = "窗口剩余时间 " + mark.left + "%";
   });
+  if (hoverBar && hoverBar.isConnected) showResetTip(hoverBar);
+  else if (hoverBar) hideResetTip();
 }, 30000);

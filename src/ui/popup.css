@@ -10,6 +10,7 @@ html, body {
   -webkit-user-select: none;
 }
 .panel {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   height: auto;
@@ -76,6 +77,14 @@ h3 {
   border-radius: 99px;
   overflow: visible;
 }
+.bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  bottom: -6px;
+}
 .bar canvas {
   border-radius: 99px;
 }
@@ -87,12 +96,20 @@ h3 {
 .reset-tick {
   position: absolute;
   top: 1px;
+  box-sizing: border-box;
   width: 6px;
   height: 6px;
   margin-left: -3px;
   border-radius: 50%;
-  background: rgba(244, 244, 245, 0.82);
+  border: 1px solid #8b5cf6;
+  background: rgba(255, 255, 255, 0.96);
   pointer-events: none;
+}
+.bar:has(canvas[data-kind="week"]) .reset-tick {
+  border-color: #3b82f6;
+}
+.bar:has(canvas[data-kind="five"]) .reset-tick {
+  border-color: #8b5cf6;
 }
 .bar canvas {
   position: absolute;
@@ -111,4 +128,28 @@ h3 {
   color: #a1a1aa;
   font-size: 13px;
   padding: 8px 0;
+}
+
+.reset-tip {
+  position: absolute;
+  z-index: 6;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: rgba(62, 62, 66, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(236, 236, 240, 0.94);
+  font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.reset-tip[hidden] {
+  display: none;
 }
